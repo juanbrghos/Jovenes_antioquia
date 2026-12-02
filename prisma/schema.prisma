@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Sede {
+  SEDE_CENTRAL
+  SEDE_SACOJ_CHIQUITO
+  SEDE_SACOJ_GRANDE
+  SEDE_VILLAS
+  SEDE_COLINAS
+  SEDE_MILAGRO
+  SEDE_VIRTUAL
+  NINGUNA
+}
+
+enum Role {
+  ADMIN
+  LIDER
+}
+
+model User {
+  id                 String              @id @default(cuid())
+  name               String
+  username           String              @unique
+  passwordHash       String
+  role               Role                @default(LIDER)
+  sede               Sede?
+  isTreasurer        Boolean             @default(false)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  eventosRecaudacion EventoRecaudacion[]
+  egresos            Egreso[]
+}
+
+model Joven {
+  id            String       @id @default(cuid())
+  fullName      String
+  age           Int
+  sede          Sede
+  personalPhone String
+  tutorName     String
+  tutorPhone    String
+  initialRating Int
+  notes         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  asistencias   Asistencia[]
+}
+
+model Asistencia {
+  id      String   @id @default(cuid())
+  jovenId String
+  date    DateTime @default(now())
+  dateKey String
+  joven   Joven    @relation(fields: [jovenId], references: [id], onDelete: Cascade)
+
+  @@unique([jovenId, dateKey])
+}
+
+model EventoRecaudacion {
+  id          String   @id @default(cuid())
+  title       String
+  eventDate   DateTime
+  amount      Float
+  description String?
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdBy   User     @relation(fields: [createdById], references: [id])
+}
+
+model Egreso {
+  id          String   @id @default(cuid())
+  title       String
+  reason      String
+  expenseDate DateTime
+  amount      Float
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdBy   User     @relation(fields: [createdById], references: [id])
+}
